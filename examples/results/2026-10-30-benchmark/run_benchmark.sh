@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# provenum model benchmark on maddog: Qwen2.5 / Qwen3 / Llama, both anchoring modes, 315 gold items.
+# provenum model benchmark on a server: Qwen2.5 / Qwen3 / Llama, both anchoring modes, 315 gold items.
 # Runs in tmux session provenum-bench; results to /mnt/STORAGE3/alobo/provenum-bench/bench_results.csv.
 set -u
 B=/mnt/STORAGE3/alobo/provenum-bench

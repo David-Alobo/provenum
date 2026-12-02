@@ -1,7 +1,7 @@
 # Results: Qwen3-32B QLoRA, rank 16 (`qwen3-32b-r16`)
 
 One epoch on 10,268 anchoring examples from 304 synthetic papers (setup in `../../README.md`),
-trained on maddog (RTX 6000 Ada) from 2026-10-30 23:20 to 2026-10-31 07:48 UTC.
+trained on a server (RTX 6000 Ada) from 2026-10-30 23:20 to 2026-10-31 07:48 UTC.
 
 ## Training
 
@@ -59,7 +59,7 @@ base model answered all of them.
 
 ## Runs that failed or were superseded
 
-All kept in `evals_failed/` or on maddog, and recorded in `pipeline.log`:
+All kept in `evals_failed/` or on the server, and recorded in `pipeline.log`:
 
 1. **Tuned evaluation, first attempt** (07:48): ran out of memory on the last batch at 1,900 of
    1,903 and saved nothing (`evaluate.py` now falls back to one example at a time, commit

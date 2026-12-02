@@ -15,7 +15,7 @@ user would. Nothing on screen is mocked up.
 | `frames.json` | Each frame's time on screen and what it shows, and the session id. |
 
 Inputs: `examples/results/2026-10-30-anchoring/results_original.tex` as the paper, and the 28
-tables and `numbers.toml` of DockPrepBench at commit `0d714f6`; `qwen3:32b` in Ollama on maddog
+tables and `numbers.toml` of DockPrepBench at commit `0d714f6`; `qwen3:32b` in Ollama on a server
 (GPU 2), reached through an SSH tunnel on port 11501; the notes in
 `examples/dockprepbench_notes.txt`. The run behind the GIF linked 248 numbers; its answers and
 how they differ from the saved trial are in

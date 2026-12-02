@@ -19,7 +19,7 @@ recomputed from the files in this folder with `python scripts/summarise.py`, whi
     columns the hand spec leaves out).
 - **Reference ("paper"):** DockPrepBench's migrated `paper/sections/results.tex` and its
   `numbers.tex`, at the same commit.
-- **Model:** `qwen3:32b` through Ollama on maddog (GPU 2), temperature 0, thinking off, project
+- **Model:** `qwen3:32b` through Ollama on a server (GPU 2), temperature 0, thinking off, project
   notes from `../../dockprepbench_notes.txt`. In shortlist mode it chooses among cells whose value
   matches the number.
 

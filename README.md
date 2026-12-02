@@ -209,6 +209,21 @@ provenum the model only **proposes** an address (`summary/vina/box_padding_2/top
 looks up the value and **verifies** that it rounds to the written number. A wrong guess costs
 coverage, never correctness.
 
+The value check cannot tell apart two cells with the same value (another engine, arm or table
+holding the same 1.2), so two more checks guard against a wrong cell passing:
+
+- **Sign.** A number written with an explicit sign (`+1.2`, `-7.3`) must have the sign of the
+  value; otherwise the status is `sign-differs`. An unsigned number ("fell by 4.6") is still
+  matched on its size.
+- **One table per sentence.** Numbers reported in one sentence nearly always come from one table.
+  A link that leaves the sentence's main table, when that table also has a matching cell, is
+  written with a `flag`, and `migrate` reports it as `to-confirm` instead of replacing it.
+
+On the saved answers of the fine-tuned model, these sent 9 of 10 wrong-but-value-matching links to
+a person, together with 21 of 295 right ones
+([error analysis](finetune/results/qwen3-32b-r16/error_analysis/README.md); one manuscript, rules
+designed after seeing its errors, so a first indication).
+
 ## Evaluation
 
 All on the Results section of the DockPrepBench manuscript. Every number below comes from a file

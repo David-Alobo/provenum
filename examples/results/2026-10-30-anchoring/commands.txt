@@ -1,6 +1,6 @@
 # Commands that produced the local-model answer files (recovered from the session transcript,
 # 2026-10-30, run from the DockPrepBench repository root; S = the session's scratch folder holding
-# the files now in this directory). Ollama on maddog, tunnelled to 127.0.0.1:11500.
+# the files now in this directory). Ollama on a server, tunnelled to 127.0.0.1:11500.
 # paper/numbers.toml in DockPrepBench listed the same 5 tables as ../../dockprepbench_values.toml.
 
 # Qwen2.5-14B, blind and shortlist (07:55 and 08:00 UTC)

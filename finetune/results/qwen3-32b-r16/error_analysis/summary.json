@@ -1,0 +1,88 @@
+{
+ "source": "finetune\\results\\qwen3-32b-r16\\evals\\answers_tuned.jsonl",
+ "items": 629,
+ "blind": {
+  "outcomes": {
+   "wrong, caught": 93,
+   "right": 210,
+   "no answer": 7,
+   "right (no cell)": 4,
+   "equivalent cell": 1
+  },
+  "errors by kind": {
+   "silent error": {},
+   "wrong, caught": {
+    "engine": 12,
+    "row (arm or subject)": 12,
+    "other table": 33,
+    "invalid path": 10,
+    "several parts": 14,
+    "column (metric)": 4,
+    "interval bound": 4,
+    "comparison or subject": 4
+   }
+  }
+ },
+ "shortlist": {
+  "outcomes": {
+   "equivalent cell": 7,
+   "right": 288,
+   "right (no cell)": 3,
+   "silent error": 10,
+   "no answer": 6
+  },
+  "errors by kind": {
+   "silent error": {
+    "other table": 9,
+    "several parts": 1
+   },
+   "wrong, caught": {}
+  }
+ },
+ "rules (shortlist answers)": {
+  "silent errors": 10,
+  "right or equivalent answers": 295,
+  "ambiguity": {
+   "silent errors caught": 10,
+   "right or equivalent sent to a person": 245
+  },
+  "ambiguity after the sign": {
+   "silent errors caught": 9,
+   "right or equivalent sent to a person": 236
+  },
+  "names": {
+   "silent errors caught": 0,
+   "right or equivalent sent to a person": 0
+  },
+  "same row": {
+   "silent errors caught": 1,
+   "right or equivalent sent to a person": 18
+  },
+  "sign": {
+   "silent errors caught": 5,
+   "right or equivalent sent to a person": 0
+  },
+  "one table": {
+   "silent errors caught": 9,
+   "right or equivalent sent to a person": 21
+  },
+  "sign or one table": {
+   "silent errors caught": 9,
+   "right or equivalent sent to a person": 21
+  }
+ },
+ "one table, re-pick (shortlist answers)": {
+  "switched": 21,
+  "silent error made right": 7,
+  "right or equivalent made wrong": 7,
+  "flagged, left for a person": 9
+ },
+ "provenum's checks (shortlist answers)": {
+  "sign-differs": 5,
+  "one-table flags": 25,
+  "silent errors sent to a person": 9,
+  "silent errors accepted": 1,
+  "right or equivalent sent to a person": 21,
+  "right or equivalent accepted": 274
+ }
+}
