@@ -1,7 +1,7 @@
 {
  "name": "tuned",
- "adapter": "/mnt/STORAGE3/alobo/provenum-finetune/runs/qwen3-32b-r16/adapter",
- "base": "/mnt/STORAGE3/alobo/provenum-finetune/hf/hub/models--unsloth--Qwen3-32B-unsloth-bnb-4bit/snapshots/cdb28d2153262472939f8aa93e8576feecbc3e75",
+ "adapter": "provenum-finetune/runs/qwen3-32b-r16/adapter",
+ "base": "provenum-finetune/hf/hub/models--unsloth--Qwen3-32B-unsloth-bnb-4bit/snapshots/cdb28d2153262472939f8aa93e8576feecbc3e75",
  "data": [
   "data/test.jsonl",
   "data/dockprepbench.jsonl"

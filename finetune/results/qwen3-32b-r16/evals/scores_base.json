@@ -1,7 +1,7 @@
 {
  "name": "base",
  "adapter": null,
- "base": "/mnt/STORAGE3/alobo/provenum-finetune/hf/hub/models--unsloth--Qwen3-32B-unsloth-bnb-4bit/snapshots/cdb28d2153262472939f8aa93e8576feecbc3e75",
+ "base": "provenum-finetune/hf/hub/models--unsloth--Qwen3-32B-unsloth-bnb-4bit/snapshots/cdb28d2153262472939f8aa93e8576feecbc3e75",
  "data": [
   "data/test.jsonl",
   "data/dockprepbench.jsonl"

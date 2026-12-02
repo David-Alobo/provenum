@@ -1,7 +1,7 @@
 # Rerun after the sentence-text fixes (2026-10-31, 15:45)
 
 The run recorded for the README demo GIF (`docs/demo`): the same inputs as `trial_model` (hand
-spec, `qwen3:32b` through Ollama on a server, temperature 0, the same notes), through the web app,
+spec, `qwen3:32b` through Ollama, temperature 0, the same notes), through the web app,
 after three fixes to the text the model and the reviewer see:
 
 - `\SI{2}{\angstrom}` now keeps its unit ("within 2 Å"; `latex._clean`);

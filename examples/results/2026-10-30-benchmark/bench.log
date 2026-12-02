@@ -8,7 +8,7 @@
 2026-10-30T18:30:21+00:00 pulled qwen3:32b
 2026-10-30T18:34:14+00:00 pulled llama3.1:8b-instruct-q4_K_M
 2026-10-30T18:47:17+00:00 pulled llama3.3:70b-instruct-q4_K_M
-/dev/nvme1n1    7.3T  6.8T  111G  99% /mnt/STORAGE3
+[disk usage line removed]
 315 items (4 settings)
 {'model': 'qwen2.5:7b-instruct', 'mode': 'blind', 'values': 311, 'right': 18, 'wrong': 293, 'caught_wrong': 293, 'settings': 4, 'false_anchor': 4, 'seconds_per_item': 0.4749032293047224}
 {'model': 'qwen2.5:7b-instruct', 'mode': 'shortlist', 'values': 311, 'right': 246, 'wrong': 61, 'caught_wrong': 0, 'abstain': 4, 'settings': 4, 'false_anchor': 0, 'seconds_per_item': 0.5292582746536013}
@@ -26,5 +26,5 @@
 {'model': 'llama3.1:8b-instruct-q4_K_M', 'mode': 'shortlist', 'values': 311, 'right': 214, 'wrong': 97, 'caught_wrong': 0, 'settings': 4, 'false_anchor': 3, 'seconds_per_item': 0.46481737787761385}
 {'model': 'llama3.3:70b-instruct-q4_K_M', 'mode': 'blind', 'values': 311, 'right': 94, 'wrong': 217, 'caught_wrong': 213, 'settings': 4, 'false_anchor': 4, 'seconds_per_item': 1.8676845020718045}
 {'model': 'llama3.3:70b-instruct-q4_K_M', 'mode': 'shortlist', 'values': 311, 'right': 251, 'wrong': 52, 'caught_wrong': 0, 'abstain': 8, 'settings': 4, 'false_anchor': 0, 'seconds_per_item': 1.996453717398265}
-Wrote /mnt/STORAGE3/alobo/provenum-bench/bench_results.csv
+Wrote $WORK/provenum-bench/bench_results.csv
 2026-10-30T20:00:18+00:00 finished

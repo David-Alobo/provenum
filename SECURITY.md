@@ -55,7 +55,7 @@ Each protection has a test in `tests/test_web.py` (pytest) or `tests/web/` (Vite
     upload a project. The server prints a warning when started that way.
   - A shared deployment needs authentication, HTTPS, per-user isolation and upload limits.
 - **Untrusted model servers.** Anything you send to a model server is visible to whoever runs it.
-  Use your own Ollama, for example on a lab server reached through an SSH tunnel.
+  Use an Ollama you run yourself.
 
 ## Reviews
 

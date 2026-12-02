@@ -92,7 +92,7 @@ For numbers with no cell, a **false anchor** is any cell the model chose.
 
 ## Where things are kept
 
-On the training server, under `provenum-finetune/`: `papers/`, `data/`, `runs/`, `evals/`,
+Outside the repository, in a working directory `provenum-finetune/`: `papers/`, `data/`, `runs/`, `evals/`,
 and the logs `gen.log`, `setup.log`, `pipeline.log`, `train_<run>.log` and `eval_<name>.log`. Small results (stats, configs, training logs,
 scores and per-item answers) are copied into `finetune/results/` in this repository. The papers,
 the training data and the adapter will be published on Hugging Face.

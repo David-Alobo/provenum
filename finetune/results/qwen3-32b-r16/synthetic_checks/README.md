@@ -7,8 +7,8 @@ answers are the fine-tuned model's saved ones (`../evals/answers_tuned.jsonl`).
 
 ## How to reproduce
 
-The 40 test papers (`papers/test0000` to `papers/test0039`) are in the fine-tuning data on the
-server (35 of them have numbers and answers).
+The 40 test papers (`papers/test0000` to `papers/test0039`) are part of the fine-tuning data,
+kept outside the repository (35 of them have numbers and answers).
 
 ```bash
 python finetune/check_synthetic.py --papers DIR/papers \
