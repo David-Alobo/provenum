@@ -222,7 +222,10 @@ holding the same 1.2), so two more checks guard against a wrong cell passing:
 On the saved answers of the fine-tuned model, these sent 9 of 10 wrong-but-value-matching links to
 a person, together with 21 of 295 right ones
 ([error analysis](finetune/results/qwen3-32b-r16/error_analysis/README.md); one manuscript, rules
-designed after seeing its errors, so a first indication).
+designed after seeing its errors, so a first indication). Applied unchanged to the 35 synthetic
+test papers, whose correct cells come from the generator, they sent 10 of 1,093 right links (0.9%)
+to a person; the model made no confirmed wrong link there for them to catch
+([synthetic checks](finetune/results/qwen3-32b-r16/synthetic_checks/README.md)).
 
 ## Evaluation
 
