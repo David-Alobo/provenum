@@ -59,7 +59,7 @@ cell is known from their `al{}`, plus four mentions of two settings that come f
 |---|---|
 | `bench_results.csv` | One row per model and mode: right, wrong, caught_wrong, abstain, false_anchor, seconds per number. |
 | `bench.log` | The run log (code versions, model pulls, per-run summaries). |
-| `run_benchmark.sh` | The script that ran it on maddog (tmux), with the exact command line. |
+| `run_benchmark.sh` | The script that ran it, with the exact command line. |
 
 Only totals were recorded, not per-number answers, so agreement between models cannot be
 re-scored from these files.

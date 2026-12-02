@@ -82,7 +82,8 @@ def _migrate(args: argparse.Namespace) -> int:
         print(f"{status}: {n}")
     for r in report:
         if r["status"] != "replaced":
-            print(f"  line {r['line']}: {r['number']} -> {r.get('path')} ({r['status']})")
+            reason = f": {r['reason']}" if r.get("reason") else ""
+            print(f"  line {r['line']}: {r['number']} -> {r.get('path')} ({r['status']}{reason})")
     return 0
 
 
@@ -213,18 +214,18 @@ def _anchor(args: argparse.Namespace) -> int:
     Returns:
         int: Exit code.
     """
-    from provenum.anchor import catalogue, items, judge, values
+    from provenum.anchor import catalogue, items, judge, one_table_flags, signed, values
     from provenum.llm import anchor_all
     from provenum.macros import load_specs
 
     specs = load_specs(args.spec)
     notes = args.notes.read_text(encoding="utf-8") if args.notes else ""
     found = items(args.manuscript)
+    table = values(specs, args.tables)
     shortlists = None
     if args.shortlist:  # migration mode: the model only picks among value-matching cells
-        table = values(specs, args.tables)
         shortlists = {
-            i["id"]: [p for p in table if judge(i["number"], p, table) == "traced"] for i in found
+            i["id"]: [p for p in table if judge(signed(i), p, table) == "traced"] for i in found
         }
 
     def progress(done: int, total: int) -> None:
@@ -234,9 +235,16 @@ def _anchor(args: argparse.Namespace) -> int:
     answers = anchor_all(
         found, catalogue(specs, args.tables), notes, args.model, args.host, progress, shortlists
     )
+    # a link that leaves its sentence's table goes to a person ("flag"); migrate leaves it as is
+    prefixes = {s.file.removesuffix(".csv") for s in specs}
+    flags = one_table_flags(found, answers, table, prefixes, shortlists)
+    for a in answers:
+        if a["id"] in flags:
+            a["flag"] = flags[a["id"]]
     args.out.write_text(json.dumps(answers, indent=1), encoding="utf-8", newline="\n")
     print(
-        f"{sum(1 for a in answers if a['path'])} of {len(answers)} anchored; written to {args.out}"
+        f"{sum(1 for a in answers if a['path'])} of {len(answers)} anchored "
+        f"({len(flags)} flagged to confirm); written to {args.out}"
     )
     return 0
 

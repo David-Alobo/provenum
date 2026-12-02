@@ -98,6 +98,29 @@ def test_model_choice_and_same_value_cells(session):
     assert baseline["selected"] == "summary/vina/baseline/top1"
 
 
+def test_written_sign_and_sentence_table_guide_the_review(tmp_path):
+    results = (
+        "For Vina and Smina the changes were $+1.2$ [-2.9, 5.2] and -1.2 [-7.3, 5.0] points.\n"
+    )
+    s = Session.create(_zip({"main.tex": MAIN, "sections/results.tex": results}), tmp_path / "s")
+    s.set_tables(data=_zip({
+        "astex.csv": "engine,diff,low,high\nvina,1.18,-2.9,5.2\nsmina,-1.22,-7.3,5.0\n",
+        "comparisons.csv": "engine,delta,low\ngnina,-1.2195,-2.91\n",
+    }))  # fmt: skip
+
+    def ask(item, candidates):  # a model that prefers the wrong table
+        return next((c for c in candidates if c.startswith("comparisons")), candidates[0])
+
+    s.anchor(ask)
+    by_written = {it["written"]: it for it in s.items}
+    # "+1.2" cannot be the negative -1.2195: only the positive cell is offered
+    assert [c["path"] for c in by_written["1.2"]["candidates"]] == ["astex/vina/diff"]
+    # "-2.9" picked from comparisons while the sentence's numbers come from astex: confirm it
+    flagged = by_written["-2.9"]
+    assert flagged["pick"] == "comparisons/gnina/low" and flagged["category"] == "check"
+    assert "come from astex" in flagged["reason"]
+
+
 def test_categorise_explains_format_differences():
     cat, reason = categorise("53", [{"path": "p", "text": "53.0", "fits": False}], None, True)
     assert cat == "untraced" and "53.0" in reason

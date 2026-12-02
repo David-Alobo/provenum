@@ -8,7 +8,7 @@ anchor doubles as an automatic conversion of a hard-coded number into `\\val{...
 import csv
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from provenum.latex import SCI, _clean
@@ -110,36 +110,158 @@ def items(path: str | Path) -> list[dict]:
             line = max(i for p, i in starts if p <= start) + 1
             marked = sentence.replace(written, f"[[{written}]]", 1)
             out.append({"id": len(out), "line": line, "number": number, "written": written,
+                        "sign": _plus_before(text, start),
                         "sentence": " ".join(marked.split()),
                         "paragraph": " ".join(text.split())[:1200]})  # fmt: skip
     return out
+
+
+def _plus_before(text: str, start: int) -> str:
+    """
+    "+" if the number at `start` is written with an explicit plus sign (e.g. $+1.2$), else "".
+
+    A minus sign is part of the number itself; a plus sign is not, so it is recorded here.
+
+    Args:
+        text (str): Cleaned paragraph text.
+        start (int): Where the number starts.
+
+    Returns:
+        str: "+" or "".
+    """
+    j = start - 1
+    while j >= 0 and text[j] in " $":
+        j -= 1
+    return "+" if j >= 0 and text[j] == "+" else ""
+
+
+def signed(item: dict) -> str:
+    """
+    The number of an item as written, with its explicit sign if it has one ("+1.2", "-7.3", "53.0").
+
+    Args:
+        item (dict): From `items`.
+
+    Returns:
+        str: The number to pass to `judge`.
+    """
+    return ("+" if item.get("sign") == "+" else "") + item["number"]
 
 
 def judge(stated: str, path: str | None, table: dict[str, tuple[float, str]]) -> str:
     """
     Check a stated number against the value at the model's chosen path.
 
+    The value may be stored as a fraction of the percentage written (0.53 for 53.0). Sizes are
+    compared without the sign, so an unsigned "fell by 4.6" matches a stored -4.6; but a number
+    written with an explicit sign (+1.2, -7.3, see `signed`) must have the same sign as the value.
+
     Args:
-        stated (str): The number as written.
+        stated (str): The number as written, with its explicit sign if it has one.
         path (str | None): The model's `\\val{}` path, or None.
         table (dict): Output of `values`.
 
     Returns:
-        str: "unanchored", "bad-path", "traced" or "mismatch".
+        str: "unanchored", "bad-path", "traced", "sign-differs" or "mismatch".
     """
     if not path:
         return "unanchored"
     if path not in table:
         return "bad-path"
     value, _ = table[path]
-    s = float(stated.replace("−", "-"))
-    mantissa, _, exponent = stated.replace("−", "-").partition("e")
+    text = stated.replace("−", "-")
+    s = float(text)
+    mantissa, _, exponent = text.partition("e")
     decimals = len(mantissa.split(".")[1]) if "." in mantissa else 0
     half = 0.5 * 10.0 ** (int(exponent or 0) - decimals) * (1 + 1e-9) + 1e-15
-    for candidate in (value, 100 * value, -value, -100 * value):
-        if abs(abs(candidate) - abs(s)) <= half:
-            return "traced"
-    return "mismatch"
+    if not any(abs(abs(candidate) - abs(s)) <= half for candidate in (value, 100 * value)):
+        return "mismatch"
+    if text[:1] in "+-" and s != 0 and value != 0 and (s < 0) != (value < 0):
+        return "sign-differs"
+    return "traced"
+
+
+def table_of(path: str, prefixes: set[str]) -> str:
+    """
+    The table a `\\val{}` path belongs to: the longest table prefix it starts with.
+
+    Args:
+        path (str): A value path, e.g. "subset_308/summary/vina/baseline/top1".
+        prefixes (set[str]): Table names (spec files without .csv), e.g. {"subset_308/summary"}.
+
+    Returns:
+        str: The table, or the path's first part if no prefix matches.
+    """
+    matches = [p for p in prefixes if path.startswith(p + "/")]
+    return max(matches, key=len) if matches else path.split("/")[0]
+
+
+def one_table_flags(
+    found: list[dict],
+    answers: list[dict],
+    table: dict[str, tuple[float, str]],
+    prefixes: set[str],
+    candidates: dict[int, list[str]] | None = None,
+) -> dict[int, str]:
+    """
+    Flag links that leave the table the rest of their sentence comes from.
+
+    Numbers reported together in one sentence nearly always come from one table. A sentence's
+    main table is the one holding cells that match the most of its numbers (at least two, and
+    only when one table leads; ties flag nothing). It is worked out from all the sentence's
+    numbers, not from the model's answers, so a wrong answer cannot move it. A value-checked link
+    to another table is flagged for a person to confirm when the main table also has a cell
+    matching that number. Flags only: switching to the main table's cell automatically broke as
+    many right links as it fixed (finetune/results/qwen3-32b-r16/error_analysis).
+
+    Args:
+        found (list[dict]): From `items`.
+        answers (list[dict]): [{id, path}] from anchoring.
+        table (dict): Output of `values`.
+        prefixes (set[str]): Table names (spec files without .csv).
+        candidates (dict[int, list[str]] | None): Per item id, the paths whose value matches its
+            number (as `anchor --shortlist` computes); computed here if not given.
+
+    Returns:
+        dict[int, str]: Item id -> reason, for flagged items only.
+    """
+    path_of = {a["id"]: a.get("path") for a in answers}
+    sentences: dict[str, list[dict]] = defaultdict(list)
+    for item in found:
+        sentences[re.sub(r"\[\[(.*?)\]\]", r"\1", item["sentence"])].append(item)
+    flags = {}
+    for group in sentences.values():
+        if len(group) < 2 or not any(path_of.get(i["id"]) for i in group):
+            continue
+        cands = {
+            i["id"]: candidates[i["id"]]
+            if candidates is not None and i["id"] in candidates
+            else [p for p in table if judge(signed(i), p, table) == "traced"]
+            for i in group
+        }
+        cover: Counter = Counter()
+        for i in group:
+            cover.update({table_of(p, prefixes) for p in cands[i["id"]]})
+        if not cover:
+            continue
+        n = max(cover.values())
+        leaders = [t for t, c in cover.items() if c == n]
+        if n < 2 or len(leaders) > 1:
+            continue
+        main = leaders[0]
+        for i in group:
+            path = path_of.get(i["id"])
+            if (
+                path
+                and judge(signed(i), path, table) == "traced"
+                and table_of(path, prefixes) != main
+                and any(table_of(p, prefixes) == main for p in cands[i["id"]])
+            ):
+                flags[i["id"]] = (
+                    f"the other numbers of this sentence come from {main}, "
+                    f"which also has a cell matching {signed(i)}"
+                )
+    return flags
 
 
 def by_status(results: list[str]) -> dict[str, int]:

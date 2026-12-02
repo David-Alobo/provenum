@@ -19,7 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
-from provenum.anchor import items, judge, values
+from provenum.anchor import items, judge, one_table_flags, signed, values
 from provenum.macros import VAL, generate, lint, load_specs
 from provenum.migrate import find_span, migrate
 from provenum.scaffold import scaffold
@@ -299,9 +299,12 @@ class Session:
         table = values(specs, self.tables_root)
         found = [(f, it) for f in self.tex_files for it in items(self.project / f)]
         out = []
+        matches: dict[tuple[str, int], list[str]] = {}
         for n, (f, it) in enumerate(found, 1):
             line = (self.project / f).read_text(encoding="utf-8").split("\n")[it["line"] - 1]
-            paths = [p for p in table if judge(it["number"], p, table) == "traced"]
+            # a written + or - must agree with the cell's sign (see anchor.judge)
+            paths = [p for p in table if judge(signed(it), p, table) == "traced"]
+            matches[(f, it["id"])] = paths
             candidates = [{"path": p, "text": _display(table[p][1]),
                            "fits": find_span(line, it["written"], table[p][1]) is not None}
                           for p in paths]  # fmt: skip
@@ -314,6 +317,17 @@ class Session:
                         "selected": pick if category in ("traced", "check") else None})  # fmt: skip
             if progress:
                 progress(n, len(found))
+        # a pick that leaves the table the rest of its sentence comes from: say so in the reason
+        prefixes = {s.file.removesuffix(".csv") for s in specs}
+        for f in self.tex_files:
+            file_items = [it for g, it in found if g == f]
+            picks = [{"id": e["id"], "path": e["pick"]} for e in out if e["file"] == f]
+            cands = {i: p for (g, i), p in matches.items() if g == f}
+            flags = one_table_flags(file_items, picks, table, prefixes, cands)
+            for e in out:
+                if e["file"] == f and e["id"] in flags:
+                    e["category"], e["selected"] = "check", e["pick"]
+                    e["reason"] = f"{e['reason']}. Also: {flags[e['id']]}"
         self.items, self.applied = out, None
 
     def apply(self, decisions: dict[str, str | None]) -> dict:

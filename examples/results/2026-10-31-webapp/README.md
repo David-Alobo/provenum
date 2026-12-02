@@ -19,7 +19,7 @@ recomputed from the files in this folder with `python scripts/summarise.py`, whi
     columns the hand spec leaves out).
 - **Reference ("paper"):** DockPrepBench's migrated `paper/sections/results.tex` and its
   `numbers.tex`, at the same commit.
-- **Model:** `qwen3:32b` through Ollama on maddog (GPU 2), temperature 0, thinking off, project
+- **Model:** `qwen3:32b` through Ollama, temperature 0, thinking off, project
   notes from `../../dockprepbench_notes.txt`. In shortlist mode it chooses among cells whose value
   matches the number.
 
@@ -111,7 +111,7 @@ for the pairwise differences.
 - All 307 picks were identical in every pair of runs, and identical to `trial_model`. That makes
   four identical runs in total.
 - With temperature 0, a fixed model and fixed inputs, these results reproduce exactly on this
-  setup (one Ollama server, one GPU).
+  setup (one Ollama instance, one GPU).
 
 The two app runs that linked different numbers of cells (249 and 224) therefore differed because
 of the spec, not because of the model: the second used the guessed spec. `trial_model_guess`
@@ -126,9 +126,9 @@ reruns that condition and reproduces it exactly: 224 linked, with lists of 161, 
   The model had chosen a cell that prints differently from the text, and the app had preselected
   it. Its lists were 190 to confirm, 69 linked and 48 left as typed. That run is superseded by
   `trial_model`, which ran after the fix.
-- **The first attempt at `trial_model_guess` was aborted** when the SSH tunnel to the Ollama server
+- **The first attempt at `trial_model_guess` was aborted** when the connection to Ollama
   dropped and a request timed out after 120 s. It saved no data. The run in this folder is the
-  second attempt, through a new tunnel.
+  second attempt, after reconnecting.
 
 ## Reproducing
 

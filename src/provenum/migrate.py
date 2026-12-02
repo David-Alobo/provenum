@@ -3,8 +3,9 @@
 A number is replaced only when the anchored value, formatted as the spec says, reproduces what
 is written (so the compiled text does not change). Everything else is left as written and
 reported: a path the model gave that doesn't exist, a value that doesn't match (a real
-discrepancy to look at), or a formatting difference (e.g. the text rounds to two decimals and
-the spec to three).
+discrepancy to look at), a value whose sign contradicts the written + or -, a formatting
+difference (e.g. the text rounds to two decimals and the spec to three), or a link that anchoring
+flagged for a person to confirm (it leaves the table the rest of its sentence comes from).
 """
 
 import re
@@ -13,7 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from provenum.anchor import items as find_items
-from provenum.anchor import judge
+from provenum.anchor import judge, signed
 
 
 def _plain(text: str) -> str:
@@ -63,13 +64,15 @@ def migrate(
 
     Args:
         path (str | Path): Manuscript file (rewritten in place, with a .bak copy, unless dry_run).
-        answers (list[dict]): [{id, path}] from anchoring, ids as in `anchor.items`.
+        answers (list[dict]): [{id, path}] from anchoring, ids as in `anchor.items`; an answer
+            with a "flag" is reported as "to-confirm" and not replaced.
         table (dict): `anchor.values` output (path -> (value, formatted text)).
         dry_run (bool): Report only.
 
     Returns:
         list[dict]: Per anchored item: line, number, path and status ("replaced",
-            "bad-path", "mismatch", "format-differs", "not-found").
+            "bad-path", "mismatch", "sign-differs", "to-confirm", "format-differs",
+            "not-found"); flagged items also carry the flag's reason.
     """
     path = Path(path)
     lines = path.read_text(encoding="utf-8").split("\n")
@@ -80,14 +83,18 @@ def migrate(
         item = found.get(a["id"])
         if not item or not a.get("path"):
             continue
-        status = judge(item["number"], a["path"], table)
+        status = judge(signed(item), a["path"], table)
         entry = {
             "id": item["id"],
             "line": item["line"],
-            "number": item["number"],
+            "number": signed(item),
             "path": a["path"],
             "status": status,
         }
+        if status == "traced" and a.get("flag"):
+            entry["status"] = "to-confirm"
+            entry["reason"] = a["flag"]
+            status = "to-confirm"
         report.append(entry)
         if status == "traced":
             by_line[item["line"]].append((item, a["path"], entry))
